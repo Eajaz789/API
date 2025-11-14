@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COVID-19 Tracker</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      color: #00ffcc;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      background: #00ffcc;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00ccaa;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 50px;
+      border-radius: 12px;
+      width: 300px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .card p {
+      margin: 30px 0;
+    }
+
+    .error {
+      color: rgb(255, 253, 253);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>COVID-19 Tracker</h1>
+
+  <div class="search-box">
+    <input type="text" id="countryInput" placeholder="Enter country name..." />
+    <button onclick="getCovidData()">Search</button>
+  </div>
+
+  <div class="error" id="error"></div>
+  <div id="result"></div>
+
+  <script>
+    function getCovidData() {
+      const country = document.getElementById('countryInput').value.trim();
+      const result = document.getElementById('result');
+      const error = document.getElementById('error');
+      result.innerHTML = '';
+      error.textContent = '';
+
+      if (!country) {
+        error.textContent = "Please enter a country name.";
+        return;
+      }
+
+      const url = `https://disease.sh/v3/covid-19/countries/${country}`;
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data.message) {
+            error.textContent = "Country not found!";
+            return;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          card.innerHTML = `
+            <h2>${data.country}</h2>
+            <p>Total Cases: ${data.cases.toLocaleString()}</p>
+            <p>Active Cases: ${data.active.toLocaleString()}</p>
+            <p>Deaths: ${data.deaths.toLocaleString()}</p>
+            <p>Recovered: ${data.recovered.toLocaleString()}</p>
+            <p>Last Updated: ${new Date(data.updated).toLocaleString()}</p>
+          `;
+
+          result.appendChild(card);
+        })
+        .catch(err => {
+          console.error(err);
+          error.textContent = "Something went wrong.";
+        });
+    }
+  </script>
+
+</body>
+</html>

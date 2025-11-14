@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+     fetch("https://jsonfakery.com/movies/random/3").then((res)=>{
+           return res.json()
+      }).then((data)=>{
+        console.log(data)
+        display(data)
+      })
+
+
+      function display(el){
+        var image=document.createElement("img")
+        image.src=el.message
+        document.querySelector("body").append(image)
+      }
+    </script>
+</body>
+</html>
